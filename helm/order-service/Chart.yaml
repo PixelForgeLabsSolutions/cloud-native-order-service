@@ -1,0 +1,23 @@
+apiVersion: v2
+name: order-service
+description: Cloud-native order service Helm chart (FastAPI + PostgreSQL + Redis)
+type: application
+
+# Версия чарта (бьём при изменениях шаблонов/значений)
+version: 0.1.0
+
+# Версия приложения (синхронизируется CI при деплое)
+appVersion: "1.0.0"
+
+# Subcharts (umbrella): postgres и redis поднимаются вместе с приложением.
+# Отключаются через postgresql.enabled=false / redis.enabled=false,
+# например при использовании managed-сервисов.
+dependencies:
+  - name: postgresql
+    version: "16.x"
+    repository: "https://charts.bitnami.com/bitnami"
+    condition: postgresql.enabled
+  - name: redis
+    version: "20.x"
+    repository: "https://charts.bitnami.com/bitnami"
+    condition: redis.enabled

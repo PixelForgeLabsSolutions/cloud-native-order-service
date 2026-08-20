@@ -1,0 +1,14 @@
+# KinD
+cluster.yaml
+*.kubeconfig
+.kubeconfig
+dev-cluster/
+
+# Terraform
+**/.terraform/*
+**/.terraform.lock.hcl
+**/tfstate
+**/terraform.tfstate
+**/terraform.tfstate.backup
+**/*.tfvars
+!**/*.example.tfvars

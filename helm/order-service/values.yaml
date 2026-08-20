@@ -1,0 +1,124 @@
+# === Общие настройки ===
+replicaCount: 2
+
+image:
+  repository: ghcr.io/YOUR_USERNAME/order-service
+  tag: ""
+  pullPolicy: IfNotPresent
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  name: ""
+
+# === App ===
+app:
+  environment: production
+  logLevel: INFO
+  logFormat: json
+  workers: 1
+
+# === Автоскейлинг ===
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 8
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+# === Образ приложения (подставляется CI) ===
+versionTag: dev
+
+# === PostgreSQL (внешний, в примере — managed) ===
+# Bitnami переехал на bitnamilegacy для старых тегов — фиксируем рабочие теги,
+# чтобы chart поднимался «из коробки».
+postgresql:
+  enabled: true
+  image:
+    repository: bitnamilegacy/postgresql
+    tag: 17.6.0-debian-12-r4
+  auth:
+    postgresPassword: change-me
+    database: orders_db
+    username: order_service
+    password: change-me
+  primary:
+    persistence:
+      size: 1Gi
+
+# === Redis (внешний, в примере — managed) ===
+redis:
+  enabled: true
+  architecture: standalone
+  image:
+    repository: bitnamilegacy/redis
+    tag: 7.4.3-debian-12-r0
+  auth:
+    enabled: true
+    password: change-me
+  master:
+    persistence:
+      size: 1Gi
+
+# === URL извне ===
+databaseUrl: ""
+redisUrl: ""
+
+# === Ingress ===
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+  hosts:
+    - host: order-service.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+# === Ресурсы ===
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+# === Проброс порта наружу (dev) ===
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8000
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# === Миграции БД ===
+# Выполняются в initContainer Deployment до старта веб-контейнера.
+migrate:
+  enabled: true
+  command:
+    - alembic
+    - upgrade
+    - head
+
+initResources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 256Mi
+
+# === Prometheus ServiceMonitor ===
+# Включается после установки kube-prometheus-stack (см. monitoring/README.md):
+#   helm upgrade --install order-service ... --set serviceMonitor.enabled=true
+serviceMonitor:
+  enabled: false
+  interval: 15s
+  scrapeTimeout: 5s

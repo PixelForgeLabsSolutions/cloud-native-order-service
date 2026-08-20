@@ -1,0 +1,13 @@
+{{- if .Values.ingress.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "order-service.fullname" . }}-config
+  labels:
+    {{- include "order-service.labels" . | nindent 4 }}
+data:
+  project-name: {{ .Chart.Name }}
+  environment: {{ .Values.app.environment | quote }}
+  log-level: {{ .Values.app.logLevel | quote }}
+  log-format: {{ .Values.app.logFormat | quote }}
+{{- end }}

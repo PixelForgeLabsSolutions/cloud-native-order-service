@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Env / secrets
+.env
+.env.local
+.env.*.local
+
+# Docker
+*.tar
+*.tar.gz
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+
+# KinD / Terraform
+terraform/kind-cluster/.terraform/
+terraform/kind-cluster/terraform.tfstate*
+terraform/kind-cluster/.terraform.lock.hcl
+terraform/kind-cluster/*.kubeconfig
+
+# Teлеги / logs
+*.log
+rollout-*.jsonl
